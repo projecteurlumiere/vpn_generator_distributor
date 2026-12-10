@@ -87,7 +87,11 @@ module Admin::UserManagement
 
   def request_key_info(key, lines)
     begin
-      user_hash = key.keydesk.users.find { |user| key.keydesk_username == user["UserName"] }
+      keydesk = key.keydesk
+      keydesk.api.retry_attempts = 2
+      keydesk.api.retry_interval = 0.25
+
+      user_hash = keydesk.users.find { |user| key.keydesk_username == user["UserName"] }
       status =  case user_hash["Status"]
                 in "black"
                   "⚫️"
