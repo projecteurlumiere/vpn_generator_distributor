@@ -19,24 +19,24 @@ class Keydesk < Sequel::Model(:keydesks)
   end
 
   def users(update_n_keys: true)
-    users = vw.users
+    users = api.users
     update(n_keys: users.size) if update_n_keys
-    vw.users
+    api.users
   end
 
-  def vw
-    @vw ||= VpnWorks.new(proxy: proxy_url, id: name, use_ssl: ENV["VPN_WORKS_USE_SSL"] != "false")
+  def api
+    @api ||= VpnWorks.new(proxy: proxy_url, id: name, use_ssl: ENV["VPN_WORKS_USE_SSL"] != "false")
   end
 
   def users_stats
-    vw.users_stats
+    api.users_stats
   end
 
   def delete_user(id: nil, username: nil)
     id ||= user_id(username)
 
     begin
-      vw.delete_user(id)
+      api.delete_user(id)
     rescue VpnWorks::UserAlreadyDestroyedError
       true
     rescue VpnWorks::Error => e
@@ -50,12 +50,12 @@ class Keydesk < Sequel::Model(:keydesks)
   end
 
   def user_id(username)
-    vw.user_id(username)
+    api.user_id(username)
   end
 
   def create_config(user:)
     update(n_keys: Sequel[:n_keys] + 1)
-    config = vw.create_conf_file
+    config = api.create_conf_file
 
     key = add_key(
       user_id: user.id,

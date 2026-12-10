@@ -24,10 +24,15 @@ class VpnWorks
 
   @@tokens = {}
 
-  def initialize(proxy:, id:, use_ssl:)
+  attr_accessor :retry_attempts, :retry_interval
+
+  def initialize(proxy:, id:, use_ssl:, retry_attempts: 3, retry_interval: 1)
     @proxy = proxy
     @id = id
     @headers = BASE_HEADERS.dup
+
+    @retry_attempts = retry_attempts
+    @retry_interval = retry_interval
 
     @use_ssl = use_ssl
     @base_url = @use_ssl ? "https://vpn.works" : "http://vpn.works"
@@ -117,15 +122,15 @@ class VpnWorks
     TXT
 
     case e
-    in InvalidTokenError if attempt <= 3
+    in InvalidTokenError if attempt <= @retry_attempts
       refresh_token
       self.headers
-      sleep 1 unless ENV["ENV"] == "test"
+      sleep @retry_interval unless ENV["ENV"] == "test"
       retry
     in ResponseError
       raise
-    in StandardError if attempt <= 3
-      sleep 1 unless ENV["ENV"] == "test"
+    in StandardError if attempt <= @retry_attempts
+      sleep @retry_interval unless ENV["ENV"] == "test"
       retry
     else
       raise ConnectionError
