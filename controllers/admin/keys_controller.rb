@@ -119,13 +119,17 @@ class Admin::KeysController < Admin::BaseController  # chat_id is the one the fi
           in "outline" | "vless"
             reply(File.read(file_path), reply_markup: nil, chat_id:, message_thread_id: nil)
           end
-    Delete.schedule(chat_id:, message_id: res.message_id)
+
+    # clean up
+    perform_at = Time.now + 259_200 # 3 days
+
+    Delete.schedule(chat_id:, message_id: res.message_id, perform_at:)
 
     msg = "*Для вашей безопасности сообщение с ключом будет удалено через три дня.*"
     res = reply(msg, parse_mode: "Markdown", reply_markup: nil, chat_id:, message_thread_id: nil)
     Edit.schedule(payload: { text: "Сообщение с ключом было удалено. Мы это сделали для вашей безопасности." },
                   chat_id:,
                   message_id: res.message_id,
-                  perform_at: Time.now + 259_200) # 3 days
+                  perform_at:)
   end
 end
