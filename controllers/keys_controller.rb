@@ -70,7 +70,7 @@ class KeysController < ApplicationController
               action = { "Удалить #{action_msg}" => callback_name(KeysController, "destroy", key.id, action_msg) }
               reply_with_inline_buttons(msg.join("\n", action))
             else
-              msg << "Сейчас этот ключ нельзя удалить, поскольку сервер недоступен"
+              msg << "\n🛑 Сейчас этот ключ нельзя удалить: сервер недоступен"
               msg << "Если вам нужен ключ сверх лимита, обратитесь в поддержку"
               reply(msg.join("\n"), reply_markup: nil)
             end
