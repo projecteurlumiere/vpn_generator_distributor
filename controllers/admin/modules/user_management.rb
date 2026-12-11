@@ -86,31 +86,33 @@ module Admin::UserManagement
   end
 
   def request_key_info(key, lines)
-    begin
-      keydesk = key.keydesk
-      keydesk.api.retry_attempts = 2
-      keydesk.api.retry_interval = 0.25
+    keydesk = key.keydesk
+    status = case keydesk.status
+             in :online
+               begin
+                 user_hash = keydesk.users.find { |user| key.keydesk_username == user["UserName"] }
+                 status =  case user_hash["Status"]
+                           in "black"
+                             "⚫️"
+                           in "green"
+                             "🟢"
+                           in "gray"
+                             "⚪️"
+                           else
+                             user_hash["Status"]
+                           end
 
-      user_hash = keydesk.users.find { |user| key.keydesk_username == user["UserName"] }
-      status =  case user_hash["Status"]
-                in "black"
-                  "⚫️"
-                in "green"
-                  "🟢"
-                in "gray"
-                  "⚪️"
-                else
-                  user_hash["Status"]
-                end
-
-    rescue StandardError => e
-      LOGGER.error([
-        "Error fetching user status from keydesk.",
-        "Key ID: #{key.id}, Keydesk: #{key.keydesk.name}, Keydesk Username: #{key.keydesk_username}",
-        "Exception: #{e.class}: #{e.message}\n#{e.backtrace.join("\n")}"
-      ].join("\n"))
-      status = "❓"
-    end
+               rescue StandardError => e
+                 LOGGER.error([
+                   "Error fetching user status from keydesk.",
+                   "Key ID: #{key.id}, Keydesk: #{key.keydesk.name}, Keydesk Username: #{key.keydesk_username}",
+                   "Exception: #{e.class}: #{e.message}\n#{e.backtrace.join("\n")}"
+                 ].join("\n"))
+                 "❓"
+               end
+             else
+               "❓"
+             end
 
     lines[key.id] = [
       "Статус: #{status}",
