@@ -57,16 +57,23 @@ class KeysController < ApplicationController
 
     breakpoints = %w[🦊 🐘 🌵 🚀 🎩 🐢 📚 🦉 🍇 🛹].shuffle
     keys.each do |key|
+      keydesk = key.keydesk
       action_msg = breakpoints.pop
 
       msg = [
         action_msg,
         "#{key.keydesk_username}",
         "от #{key.created_at.strftime("%d.%m.%Y")}"
-      ].join("\n")
-      action = { "Удалить #{action_msg}" => callback_name(KeysController, "destroy", key.id, action_msg) }
+      ]
 
-      res = reply_with_inline_buttons(msg, action)
+      res = if keydesk.online?
+              action = { "Удалить #{action_msg}" => callback_name(KeysController, "destroy", key.id, action_msg) }
+              reply_with_inline_buttons(msg.join("\n", action))
+            else
+              msg << "Сейчас этот ключ нельзя удалить, поскольку сервер недоступен"
+              msg << "Если вам нужен ключ сверх лимита, обратитесь в поддержку"
+              reply(msg.join("\n"), reply_markup: nil)
+            end
       Edit.schedule(payload: { text: "Это сообщение было удалено: оно более не актуально." }, chat_id:, message_id: res.message_id)
     end
 
