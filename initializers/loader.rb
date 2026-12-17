@@ -13,4 +13,4 @@ loader.push_dir(File.join(root_path, "jobs"))
 loader.collapse(File.join(root_path, "jobs", "modules"))
 loader.setup
 
-loader.eager_load if ENV["ENV"] == "production"
+loader.eager_load
