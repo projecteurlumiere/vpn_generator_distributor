@@ -8,6 +8,7 @@ class DeleteMessagesJob < ApplicationJob
 
   def perform_now(bot)
     success = []
+    fails = []
 
     Delete.where { perform_at <= Time.now }
           .select_map(%i[id chat_id message_id])
@@ -17,13 +18,13 @@ class DeleteMessagesJob < ApplicationJob
       controller.send(:delete_message, chat_id:, message_id:)
       success << id
     rescue => e
-      success << id if e.message.match?(/bot was blocked|message to delete not found/)
+      fails << id if e.message.match?(/bot was blocked|message to delete not found|message can't be deleted for everyone/)
       LOGGER.warn "Failed to delete the message to chat_id `#{chat_id}`: #{e.class}, #{e.message}"
     end
   ensure
-    if success.any?
-      Delete.where(id: success).delete
-      LOGGER.info "The delete job slide has been succefully done to `#{success.size}` message(s)"
-    end
+    LOGGER.debug "The delete job slide has been succefully done to `#{success.size}` message(s)" if success.any?
+    LOGGER.debug "The delete job slide failed to `#{fails.size}` message(s)"                     if fails.any?
+
+    Delete.where(id: success + fails).delete
   end
 end

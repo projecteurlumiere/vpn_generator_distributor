@@ -14,8 +14,10 @@ class Edit < Sequel::Model(:edits)
   end
 
   def perform_at=(arg)
-    arg ||= Time.now + (ENV["ENV"] == "development" ? 10 : 3600)
+    now = Time.now
+    arg ||= now + (ENV["ENV"] == "development" ? 10 : 3600)
     raise ArgumentError unless arg.is_a? Time
+    raise ArgumentError, "Delay cannot be more than 47 hours" if arg - now > 169_200 # 47 hours: tg allows 48 hours delay
 
     super arg
   end

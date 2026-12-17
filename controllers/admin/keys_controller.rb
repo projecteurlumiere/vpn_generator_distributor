@@ -121,7 +121,7 @@ class Admin::KeysController < Admin::BaseController  # chat_id is the one the fi
           end
 
     # clean up
-    perform_at = Time.now + 259_200 # 3 days
+    perform_at = Time.now + 160_000 # a bit less than two days
 
     Delete.schedule(chat_id:, message_id: res.message_id, perform_at:)
 
