@@ -1,3 +1,4 @@
+# frozen_string_literal: true
 module Fixtures
   def user(**args)
     @user ||= create_user(**args)

@@ -1,3 +1,4 @@
+# frozen_string_literal: true
 require_relative "fixtures"
 require_relative "fake_bot"
 
