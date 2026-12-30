@@ -55,7 +55,7 @@ class Admin::KeydesksController < Admin::BaseController
         },
         {
           "Перезапустить ключницы" => callback_name("restart")
-        },
+        }
       ],
       parse_mode: "Markdown"
     )

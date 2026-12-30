@@ -6,7 +6,7 @@ class FakeBot
     @calls = []
   end
 
-  def method_missing(method, *args, **kwargs, &block)
+  def method_missing(method, *args, **kwargs)
     @calls << { method: method, args: args, kwargs: kwargs }
     nil
   end

@@ -10,7 +10,7 @@ module Fixtures
       pending_config_until:,
       initial_slide_read:,
       state:,
-      role:,
+      role:
     )
   end
 
@@ -36,7 +36,7 @@ module Fixtures
       status:,
       error_count:,
       last_error_at:,
-      usernames_to_destroy:,
+      usernames_to_destroy:
     )
   end
 end

@@ -6,7 +6,7 @@ module Telegram
   module Bot
     class Client
       def listen(&block)
-        logger.info('Starting bot')
+        logger.info("Starting bot")
         @running = true
         begin
           fetch_updates(&block) while @running
@@ -26,7 +26,7 @@ module Telegram
       rescue Faraday::TimeoutError, Faraday::ConnectionFailed => e
         retry if @running
       rescue Faraday::SSLError => e
-        raise unless e.message.include?('SSL_read: unexpected eof while reading')
+        raise unless e.message.include?("SSL_read: unexpected eof while reading")
 
         logger.error "Faraday SSL error: #{e.class}, #{e.message}"
         retry if @running

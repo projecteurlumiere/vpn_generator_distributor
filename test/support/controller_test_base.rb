@@ -10,7 +10,7 @@ class ControllerTestBase < Minitest::Test
     msg = Telegram::Bot::Types::Message.new(
       text:,
       from: OpenStruct.new(id: from_id, first_name: "test_name", last_name: "test_last_name"),
-      chat: OpenStruct.new(id: chat_id, type: chat_type),
+      chat: OpenStruct.new(id: chat_id, type: chat_type)
     )
     Bot::Routes.instance.dispatch_controller(bot, msg)
   end

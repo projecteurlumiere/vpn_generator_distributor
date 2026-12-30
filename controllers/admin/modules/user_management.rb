@@ -76,7 +76,7 @@ module Admin::UserManagement
     in Admin::UsersController
       [
         admin_menu_inline_button,
-        { "Добавить ключ" => callback_name(Admin::KeysController, "create", target_user.id) },
+        { "Добавить ключ" => callback_name(Admin::KeysController, "create", target_user.id) }
       ]
     in Admin::SupportRequestsController
       Key::VALID_CONFIGS.map do |config|
