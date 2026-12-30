@@ -33,23 +33,26 @@ class Slides
     Dir.glob("./data/slides/*.yml")
   end
 
-  def errors_for(path)
+  def errors_for(path, ignore: [])
     errors = []
 
     begin
       slide = YAML.load_file(path, symbolize_names: true)
     rescue StandardError
-      msg = "Не получилось обработать файл.\nПроверьте синтаксис: все ли отступы и служебные символы на месте?"
+      msg = <<~TXT
+        Не получилось обработать файл.
+        Проверьте синтаксис: все ли отступы и служебные символы на месте?
+      TXT
       return [:invalid, { errors: [msg] }]
     end
 
-    if !slide[:text].is_a?(String) || slide[:text].empty?
+    if ignore.none?(:text) && (!slide[:text].is_a?(String) || slide[:text].empty?)
       errors << "(text) Отсутствует текст сообщения"
     elsif slide[:text].size > 4096
       errors << "(text) Размер сообщения не может превышать 4096 символов"
     end
 
-    if !slide[:actions].is_a?(Array) || slide[:actions].none?
+    if ignore.none?(:actions) && (!slide[:actions].is_a?(Array) || slide[:actions].none?)
       errors << "(actions) Отсутствуют кнопки для следующих действий"
     end
 

@@ -97,7 +97,14 @@ class Admin::SlidesController < Admin::BaseController
       dest_path = File.join("./tmp/slides", message.document.file_name)
       path = download_attachment(message.document.file_id, dest_path)
 
-      if Slides.instance.errors_for(path) in [:invalid, { errors: errors} ]
+      ignore = case path
+               in /broadcast/
+                 [:actions]
+               else
+                 []
+               end
+
+      if Slides.instance.errors_for(path, ignore:) in [:invalid, { errors: errors} ]
         msg = <<~TXT
           Файл-слайд не действителен. Были обнаружены следущие ошибки:
 
