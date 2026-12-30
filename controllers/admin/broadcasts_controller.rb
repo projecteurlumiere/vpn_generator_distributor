@@ -30,7 +30,7 @@ class Admin::BroadcastsController < Admin::BaseController
     slide = Slides.instance[:broadcast]
     reply_with_buttons(slide[:text], [
       ["Разослать", "Отменить рассылку"]
-    ], photos: slide[:images])
+    ], photos: slide[:images], parse_mode: "Markdown")
   end
 
   private
@@ -56,7 +56,7 @@ class Admin::BroadcastsController < Admin::BaseController
 
     success = 0
     chat_ids.each do |id|
-      reply(text, photos:, chat_id: id, reply_markup: nil)
+      reply(text, photos:, chat_id: id, reply_markup: nil, parse_mode: "Markdown")
       success += 1
     rescue => e
       LOGGER.error("Broadcasting message failed: #{e.class}: #{e.message}\n#{e.backtrace.join("\n")}")
